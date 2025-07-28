@@ -2,7 +2,7 @@ import React from "react";
 import CubeCell from "./CubeCell";
 import "./CubeGrid.css";
 
-export default function CubeFace({ faceIndex, cells, handleDrop, handleReplace, handleDragStart }) {
+export default function CubeFace({ faceIndex, cells, handleDrop, handleReplace, handleDragStart, handleCellClick, swapMode }) {
   return (
     <div className="cube-face">
       {cells.map((cell, idx) => (
@@ -14,6 +14,8 @@ export default function CubeFace({ faceIndex, cells, handleDrop, handleReplace, 
           onDrop={handleDrop}
           onReplace={handleReplace}
           onDragStart={handleDragStart}
+          onCellClick={handleCellClick}
+          swapMode={swapMode}
         />
       ))}
     </div>

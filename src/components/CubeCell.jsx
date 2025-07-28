@@ -1,6 +1,6 @@
 import React from "react";
 
-export default function CubeCell({ cell, onDrop, onReplace, onDragStart, cellIndex, faceIndex }) {
+export default function CubeCell({ cell, onDrop, onReplace, onDragStart, onCellClick, swapMode, cellIndex, faceIndex }) {
     const handleDrop = (e) => {
         e.preventDefault();
         const colorData = JSON.parse(e.dataTransfer.getData("color"));
@@ -25,14 +25,24 @@ export default function CubeCell({ cell, onDrop, onReplace, onDragStart, cellInd
         }
     };
 
+    const handleClick = () => {
+        if (onCellClick) {
+            onCellClick(faceIndex, cellIndex);
+        }
+    };
+
+    const isSelected = swapMode && swapMode.faceIndex === faceIndex && swapMode.cellIndex === cellIndex;
+    const canSwap = swapMode && cell;
+
     return (
         <div
-            className="cube-cell"
+            className={`cube-cell ${isSelected ? 'selected' : ''} ${canSwap ? 'swappable' : ''}`}
             style={{ backgroundColor: cell ? cell.color : "#2c2c2c" }}
             onDrop={handleDrop}
             onDragOver={handleDragOver}
             draggable={!!cell}
             onDragStart={handleDragStart}
+            onClick={handleClick}
         ></div>
     );
 }
