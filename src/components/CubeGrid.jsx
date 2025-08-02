@@ -97,7 +97,15 @@ export default function CubeGrid({ colors, updateColorCount, setGridState, gridS
   //   setGridState(initialGrid); // set initial grid state in parent
   // }, [colors, setGridState]);
 
-  const faceLabels = ["Top", "Left", "Front", "Right", "Bottom", "Back"];
+  // Face labels based on standard center colors (matches cubeSolver.js standard colors)
+  const faceLabels = [
+    "White Face (Top)", 
+    "Orange Face (Left)", 
+    "Green Face (Front)", 
+    "Red Face (Right)", 
+    "Yellow Face (Bottom)", 
+    "Blue Face (Back)"
+  ];
 
   return (
     <div>
@@ -107,7 +115,7 @@ export default function CubeGrid({ colors, updateColorCount, setGridState, gridS
         </div>
       )}
       <div className="cube-grid-net">
-                {/* Top */}
+                {/* White Face (Top) */}
                 <div className="row">
                     <div className="spacer"></div>
                     <div className="face">
@@ -125,7 +133,7 @@ export default function CubeGrid({ colors, updateColorCount, setGridState, gridS
                     <div className="spacer"></div>
                 </div>
 
-                {/* Middle row */}
+                {/* Middle row: Orange (Left), Green (Front), Red (Right), Blue (Back) */}
                 <div className="row">
                     {faceLabels.slice(1, 4).map((label, idx) => (
                         <div className="face" key={idx + 1}>
@@ -156,7 +164,7 @@ export default function CubeGrid({ colors, updateColorCount, setGridState, gridS
                     </div>
                 </div>
 
-                {/* Bottom */}
+                {/* Yellow Face (Bottom) */}
                 <div className="row">
                     <div className="spacer"></div>
                     <div className="face">

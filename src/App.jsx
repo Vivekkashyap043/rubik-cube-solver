@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import ColorPalette from "./components/ColorPalette";
 import CubeGrid from "./components/CubeGrid";
+import ImageInput from "./components/ImageInput";
 import { solveCube } from "./utils/cubeSolver";
 import "./App.css";
 
@@ -27,6 +28,8 @@ export default function App() {
   const [colors, setColors] = useState(initialColors);
   const [gridState, setGridState] = useState([]); // full cube state
   const [solution, setSolution] = useState("");
+  const [notation, setNotation] = useState("");
+  const [inputMode, setInputMode] = useState("manual"); // "manual" or "image"
 
   const updateColorCount = (colorName, delta) => {
     setColors((prev) =>
@@ -34,6 +37,68 @@ export default function App() {
         c.name === colorName ? { ...c, count: c.count + delta } : c
       )
     );
+  };
+
+  const handleSolveFromImages = (detectedCubeState) => {
+    try {
+      // Reset all color counts to 0 since cube is now filled
+      setColors(prevColors => 
+        prevColors.map(color => ({ ...color, count: 0 }))
+      );
+      
+      setGridState(detectedCubeState);
+      
+      // Validate the detected cube
+      const colorCount = {};
+      detectedCubeState.flat().forEach(cell => {
+        if (cell && cell.name) {
+          colorCount[cell.name] = (colorCount[cell.name] || 0) + 1;
+        }
+      });
+      
+      console.log('Detected cube with color distribution:', colorCount);
+      
+      // Automatically solve the detected cube
+      const result = solveCube(detectedCubeState);
+      
+      if (result.steps.length === 0 || (result.steps.length === 1 && result.steps[0].includes("already solved"))) {
+        setSolution("Cube is already solved!");
+        setNotation("");
+      } else {
+        // Format detailed steps with numbers
+        const formattedSolution = result.steps.map((step, index) => 
+          `${index + 1}. ${step}`
+        ).join("\n");
+        setSolution(formattedSolution);
+        
+        // Set compact notation
+        setNotation(result.notation.join(" "));
+      }
+      
+    } catch (err) {
+      console.error("Solver error:", err);
+      alert("Error solving detected cube: " + err.message);
+    }
+  };
+
+  const handleCubeDetected = (detectedCubeState) => {
+    // Reset all color counts to 0 since cube is now filled
+    setColors(prevColors => 
+      prevColors.map(color => ({ ...color, count: 0 }))
+    );
+    
+    setGridState(detectedCubeState);
+    setSolution("");
+    
+    // Validate the detected cube
+    const colorCount = {};
+    detectedCubeState.flat().forEach(cell => {
+      if (cell && cell.name) {
+        colorCount[cell.name] = (colorCount[cell.name] || 0) + 1;
+      }
+    });
+    
+    console.log('Detected cube with color distribution:', colorCount);
   };
 
   const handleSolve = () => {
@@ -45,17 +110,21 @@ export default function App() {
     }
 
     try {
-      // Use our frontend solver with human-readable steps
-      const humanSteps = solveCube(gridState);
+      // Use our frontend solver with detailed steps and notation
+      const result = solveCube(gridState);
       
-      if (humanSteps.length === 0 || (humanSteps.length === 1 && humanSteps[0].includes("already solved"))) {
+      if (result.steps.length === 0 || (result.steps.length === 1 && result.steps[0].includes("already solved"))) {
         setSolution("Cube is already solved!");
+        setNotation("");
       } else {
-        // Add step numbers to rotation instructions only
-        const formattedSolution = humanSteps.map((step, index) => 
+        // Format detailed steps with numbers
+        const formattedSolution = result.steps.map((step, index) => 
           `${index + 1}. ${step}`
         ).join("\n");
         setSolution(formattedSolution);
+        
+        // Set compact notation
+        setNotation(result.notation.join(" "));
       }
     } catch (err) {
       console.error("Solver error:", err);
@@ -137,43 +206,83 @@ export default function App() {
       <div className="left-pane">
         <div>
           <h1 style={{ textAlign: "center" }}>Rubik Cube Puzzle</h1>
-          <div className="instructions-panel">
-            <p className="instruction-text">
-              • Drag colors from palette to cube cells<br/>
-              • Click any filled cell, then click another to swap colors<br/>
-              • Use "Scramble" for random valid configuration
-            </p>
+          
+          {/* Input Mode Toggle */}
+          <div className="input-mode-toggle">
+            <button 
+              className={`mode-btn ${inputMode === "manual" ? "active" : ""}`}
+              onClick={() => setInputMode("manual")}
+            >
+              🎨 Manual Input
+            </button>
+            <button 
+              className={`mode-btn ${inputMode === "image" ? "active" : ""}`}
+              onClick={() => setInputMode("image")}
+            >
+              📷 Image Input
+            </button>
           </div>
-          <ColorPalette colors={colors} />
-          <CubeGrid
-            colors={colors}
-            updateColorCount={updateColorCount}
-            setGridState={setGridState} // pass callback
-            gridState={gridState} // pass current state
-          />
-          <div className="button-container">
-            <button className="scramble-btn" onClick={handleScramble}>Scramble</button>
-            <button className="clear-btn" onClick={handleClear}>Clear</button>
-            <button className="solve-btn" onClick={handleSolve}>Solve</button>
-          </div>
+
+          {inputMode === "manual" ? (
+            <>
+              <div className="instructions-panel">
+                <p className="instruction-text">
+                  • Drag colors from palette to cube cells<br/>
+                  • Click any filled cell, then click another to swap colors<br/>
+                  • Use "Scramble" for random valid configuration
+                </p>
+              </div>
+              <ColorPalette colors={colors} />
+              <CubeGrid
+                colors={colors}
+                updateColorCount={updateColorCount}
+                setGridState={setGridState}
+                gridState={gridState}
+              />
+              <div className="button-container">
+                <button className="scramble-btn" onClick={handleScramble}>Scramble</button>
+                <button className="clear-btn" onClick={handleClear}>Clear</button>
+                <button className="solve-btn" onClick={handleSolve}>Solve</button>
+              </div>
+            </>
+          ) : (
+            <>
+              <ImageInput 
+                onSolveFromImages={handleSolveFromImages}
+                colors={colors}
+              />
+              <CubeGrid
+                colors={colors}
+                updateColorCount={updateColorCount}
+                setGridState={setGridState}
+                gridState={gridState}
+              />
+            </>
+          )}
         </div>
       </div>
       
       <div className="right-pane">
         <h2>Solution Steps</h2>
         <div className="solution-container">
-          <pre className="solution-text">{solution || "No solution yet\n\nFill the cube faces with colors, then click 'Solve' to get step-by-step solution."}</pre>
-        </div>
-        <div className="solution-info">
-          <p className="instructions">
-            <strong>Face Orientation:</strong><br/>
-            • Up = Top face<br/>
-            • Down = Bottom face<br/>
-            • Front = Face towards you<br/>
-            • Back = Face away from you<br/>
-            • Left = Left side face<br/>
-            • Right = Right side face
-          </p>
+          {solution ? (
+            <div className="solution-display">
+              <div className="solution-steps">
+                <pre className="solution-text">{solution}</pre>
+              </div>
+              
+              {notation && (
+                <div className="solution-notation">
+                  <h3>Compact Notation:</h3>
+                  <div className="notation-string">{notation}</div>
+                </div>
+              )}
+            </div>
+          ) : (
+            <pre className="solution-text">No solution yet
+
+Fill the cube faces with colors, then click 'Solve' to get step-by-step solution.</pre>
+          )}
         </div>
       </div>
     </div>

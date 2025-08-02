@@ -11,10 +11,12 @@
   },
   "dependencies": {
     "axios": "^1.11.0",
+    "cube-solver": "^2.4.1",
     "react": "^19.1.0",
     "react-dnd": "^16.0.1",
     "react-dnd-html5-backend": "^16.0.1",
-    "react-dom": "^19.1.0"
+    "react-dom": "^19.1.0",
+    "rubiks-cube-solver": "^1.2.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.30.1",
